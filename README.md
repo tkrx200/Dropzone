@@ -1,51 +1,105 @@
-# DROPZONE v1.0 — Peer-to-Peer Android File Transfer
+# DROPZONE
 
-DROPZONE is a native Android peer-to-peer file transfer application built with Kotlin, Jetpack Compose, Material 3, Room, DataStore, Storage Access Framework (SAF), and Google Play Services Nearby Connections (`Strategy.P2P_POINT_TO_POINT`).
+**Move files directly between nearby Android phones.**
 
-Files move directly between Android phones over local Bluetooth and Wi-Fi Direct radios without cloud uploads, user accounts, or internet servers.
+DROPZONE is a native Android peer-to-peer file-sharing app. It uses Google Play services' Nearby Connections API to discover nearby DROPZONE devices and transfer files directly between them.
+
+No DROPZONE account or cloud upload is required. Both devices need DROPZONE installed and compatible Google Play services.
+
+> **Project status:** Working v1.0 APK has been installed and tested by the maintainer on two Android phones. This is an early release; device compatibility and large-file reliability still need broader testing.
+
+## What it does
+
+- Discovers nearby DROPZONE devices.
+- Lets the receiver approve or reject a connection.
+- Sends files directly between Android devices.
+- Supports selecting files through Android's system file picker.
+- Shows transfer progress and keeps local transfer history.
+- Does not require a DROPZONE account or cloud file hosting.
 
 ## Requirements
 
-- Android Studio (Meerkat / Narwhal or newer)
-- JDK 11+
-- Android SDK 36 (`minSdk = 26` / Android 8.0+)
-- Two physical Android devices with Google Play Services, Bluetooth, and Wi-Fi enabled for live peer-to-peer testing
+- Android 8.0 (API 26) or later.
+- Google Play services on both devices.
+- Nearby radio permissions granted when requested.
+- Both devices must have DROPZONE installed.
 
-## Build & Installation
+Nearby Connections chooses suitable local transports. Depending on the devices and conditions, Android may use Bluetooth, BLE, Wi-Fi, or Wi-Fi Direct. Users do not need to manually select a transport in DROPZONE.
 
-1. Open the project root in Android Studio and let Gradle sync.
-2. Or build from the command line:
+## Install
+
+### Install a ready-made APK
+
+1. Open the repository's **Actions** tab.
+2. Select a successful **Build DROPZONE APK** run.
+3. Find the **Artifacts** section and download `DROPZONE-debug-apk`.
+4. Extract the downloaded ZIP and install `app-debug.apk` on both Android devices.
+5. Android may ask you to allow installation from the app you used to open the APK. Only install APKs from a source you trust.
+
+The Actions artifact is a debug build intended for testing. It is not a signed Google Play release.
+
+### Build it yourself
+
+1. Clone or download this repository.
+2. Open the project root in Android Studio.
+3. Allow Gradle to sync.
+4. Build the debug APK:
+
    ```bash
    ./gradlew :app:assembleDebug
    ```
-3. Run local JVM & Robolectric tests:
-   ```bash
-   ./gradlew :app:testDebugUnitTest
-   ```
-4. Install onto connected physical Android devices:
-   ```bash
-   ./gradlew :app:installDebug
-   ```
 
-## Architecture
+5. Find the APK at `app/build/outputs/apk/debug/app-debug.apk`.
 
-- `com.example.domain` — Transfer models, connection states, and `@Serializable` wire protocol messages (`BatchOffer`, `BatchAccept`, `BatchReject`, `FileHeader`, `CancelTransfer`, `TransferResultAck`).
-- `com.example.networking` — `NearbyConnectionsManager` encapsulating Google Nearby Connections (`P2P_POINT_TO_POINT` advertising, discovery, connection lifecycle, and payload callbacks).
-- `com.example.transfer` — `FileStorageManager` (streaming 64 KB chunked copy into `MediaStore.Downloads/DROPZONE` on API 29+ or `FileProvider`-backed app Downloads on API 26–28 with collision-safe filenames and exact byte verification) and `TransferCoordinator` (speed/ETA telemetry, duplicate prevention, cancellation, and history persistence).
-- `com.example.database` & `com.example.data` — Room database (`DropzoneDatabase`) for transfer history and `FileMetadataResolver` for SAF URI resolution and `Intent.ACTION_VIEW` file launching.
-- `com.example.settings` — DataStore Preferences for editable device name and transfer safety toggles.
-- `com.example.permissions` — Version-split runtime permissions (`NEARBY_WIFI_DEVICES`, `BLUETOOTH_SCAN`/`ADVERTISE`/`CONNECT` with `neverForLocation` on Android 12/13+, `ACCESS_FINE_LOCATION` on Android 8–12) and Play Services / radio readiness checks.
-- `com.example.ui` & `com.example.navigation` — MVVM `DropzoneViewModel`, `DropzoneTheme`, type-safe Navigation Compose routes, and adaptive `NavigationBar`/`NavigationRail` layout across `HOME`, `SEND`, `RECEIVE`, `TRANSFERS`, `HISTORY`, and `SETTINGS`.
+To install on a connected device:
 
-## Physical Device Testing Plan
+```bash
+./gradlew :app:installDebug
+```
 
-1. **App Launch**: Install and launch DROPZONE on Device A and Device B. Verify dark industrial UI renders cleanly, device name displays on Home, and no crashes occur.
-2. **SEND & RECEIVE Navigation**: Tap `SEND` and `RECEIVE` on Home and switch across `Transfers`, `History`, and `Settings` tabs. Verify smooth navigation and back handling.
-3. **File Picker (SAF)**: On Device A (`SEND`), tap `Select Files`, select multiple files (e.g., an image, PDF, and APK), and verify filenames, categories, and byte sizes appear.
-4. **Device Discovery**: Grant Nearby permissions on both devices. On Device B (`RECEIVE`), tap `Start Advertising`. On Device A (`SEND`), tap `Scan Nearby`. Verify Device B appears in Device A's `NEARBY DEVICES` list.
-5. **Connection Approval**: Tap `Connect` on Device A. Verify Device B displays the incoming connection request with the matching 4-digit verification code and `Accept` / `Reject` buttons. Test rejecting once (verify error state on Device A), then reconnect and tap `Accept`.
-6. **Small Image Transfer**: On Device A, tap `SEND` with a small image selected. Approve the incoming file batch on Device B. Verify progress reaches 100%, `VERIFIED` status appears, and the file exists in `Downloads/DROPZONE/`.
-7. **Large Video Transfer**: Queue a large video (>200 MB) and send. Verify smooth progress updates, live transfer speed (MB/s), reliable ETA, low memory usage, and exact byte-size verification upon completion.
-8. **Open Received File**: On Device B (`Transfers` or `History`), tap `Open`. Verify the system viewer opens the received image/video via `content://` URI / `FileProvider`.
-9. **Transfer Cancellation**: Start sending a large file and tap `Cancel` mid-transfer on either device. Verify both devices mark the transfer `CANCELLED`, record it in History, and clean up partial temporary files.
-10. **Disconnection Resilience**: Turn off Wi-Fi/Bluetooth or tap `Disconnect` mid-transfer. Verify incomplete transfers transition cleanly to `FAILED` with a clear peer-disconnected message and no crash.
+## First transfer
+
+1. Install DROPZONE on both phones.
+2. Open **Receive** on the receiving phone and start receiving.
+3. Open **Send** on the sending phone and scan for nearby devices.
+4. Select the receiving phone and follow the connection verification prompts on both devices.
+5. Choose files, send them, and approve the incoming transfer on the receiving phone.
+
+Keep both devices nearby and DROPZONE open while testing.
+
+## Privacy and permissions
+
+DROPZONE uses Android's file picker so the user chooses which files the app can access. Nearby permissions are used for device discovery and local peer-to-peer communication. The app does not need a DROPZONE account or a DROPZONE-operated cloud upload service.
+
+The app relies on Google Play services for Nearby Connections. Review the Android permission prompts before granting access. Do not send files to devices you do not recognise.
+
+## Development
+
+- **Language:** Kotlin
+- **UI:** Jetpack Compose / Material 3
+- **Nearby transport:** Google Play services Nearby Connections
+- **Connection strategy:** `P2P_POINT_TO_POINT`
+- **Persistence:** Room and DataStore
+- **File selection:** Android Storage Access Framework
+
+Main source packages are under `app/src/main/java/com/example/`.
+
+## Testing
+
+The maintainer has confirmed that the APK installs and that a transfer works between two Android phones. Broader testing is still needed for:
+
+- Different Android versions and device manufacturers.
+- Large video and multi-file transfers.
+- Interrupted transfers and recovery.
+- Low-storage conditions.
+- Backgrounding the app during a transfer.
+
+Please include device model, Android version, steps to reproduce, and relevant logs when reporting a bug. Do not attach private files or personal data.
+
+## Screenshots
+
+Screenshots of the actual running app will be added here. No concept images or mockups are used as evidence of app functionality.
+
+## License
+
+No open-source license has been selected yet. Until a license is added, the source code is not granted an open-source reuse license. Please contact the repository owner before redistributing or reusing it.
