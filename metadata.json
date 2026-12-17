@@ -1,0 +1,6 @@
+{
+  "name": "DROPZONE",
+  "description": "Peer-to-peer local file transfer for Android using Google Nearby Connections.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DROPZONE</string>
+    <string name="app_tagline">P2P LOCAL FILE TRANSFER</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_send">Send</string>
+    <string name="nav_receive">Receive</string>
+    <string name="nav_transfers">Transfers</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+    <string name="action_send">SEND</string>
+    <string name="action_receive">RECEIVE</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_accept">Accept</string>
+    <string name="action_reject">Reject</string>
+    <string name="action_disconnect">Disconnect</string>
+    <string name="action_browse_files">Select Files</string>
+    <string name="action_clear_history">Clear History</string>
+    <string name="action_open_file">Open</string>
+    <string name="action_grant_permissions">Grant Permissions</string>
+    <string name="action_open_settings">App Settings</string>
+    <string name="home_recent_transfers">RECENT TRANSFERS</string>
+    <string name="home_view_all_history">View All</string>
+    <string name="home_no_recent_transfers">No transfers recorded yet. Start by sending or receiving files nearby.</string>
+    <string name="send_selected_files">SELECTED FILES</string>
+    <string name="send_nearby_devices">NEARBY DEVICES</string>
+    <string name="send_no_files_selected">No files queued. Pick images, videos, audio, documents, or APKs via Android Storage Access Framework.</string>
+    <string name="send_scanning">Scanning via Nearby Connections (P2P Point-to-Point)…</string>
+    <string name="receive_advertising_title">RECEIVE MODE</string>
+    <string name="receive_waiting_for_sender">Advertising on local radios. Senders running DROPZONE can now discover this device.</string>
+    <string name="transfers_active">ACTIVE TRANSFERS</string>
+    <string name="transfers_empty">No active or recent session transfers.</string>
+    <string name="history_empty">Transfer history is empty.</string>
+    <string name="settings_title">SETTINGS</string>
+    <string name="permission_rationale_title">Nearby Radio Permissions Required</string>
+    <string name="permission_rationale_body">DROPZONE uses Bluetooth and Wi-Fi Direct via Google Nearby Connections solely to discover nearby phones and transfer files directly. No location tracking or cloud servers are used.</string>
+    <string name="permission_denied_banner">Some Nearby permissions were denied. Device discovery and peer-to-peer transfers are unavailable until granted.</string>
+</resources>
