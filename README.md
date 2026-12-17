@@ -98,7 +98,19 @@ Please include device model, Android version, steps to reproduce, and relevant l
 
 ## Screenshots
 
-Screenshots of the actual running app will be added here. No concept images or mockups are used as evidence of app functionality.
+These screenshots show DROPZONE v1.0 running on an Android device.
+
+### Home
+
+![DROPZONE home screen](screenshots/home.jpg)
+
+### Send files
+
+![DROPZONE send screen](screenshots/send.jpg)
+
+### Receive files
+
+![DROPZONE receive screen](screenshots/receive.jpg)
 
 ## License
 
